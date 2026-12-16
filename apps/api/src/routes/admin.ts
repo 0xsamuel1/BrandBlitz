@@ -9,8 +9,6 @@ import { decodeCursorSafe, encodeCursor } from "../db/pagination";
 import { createError } from "../middleware/error";
 import { logger } from "../lib/logger";
 import { DLQ_QUEUES, DLQ_SOURCE_QUEUES, type DeadLetterPayload } from "../queues/dlq";
-import { feeBumpTransaction } from "@brandblitz/stellar";
-import { updatePayoutFeeBumpStatus } from "../db/queries/payouts";
 import { config } from "../lib/config";
 import { pool, query } from "../db/index";
 import { sessionTimeoutQueue } from "../queues/session-timeout.queue";
