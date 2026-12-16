@@ -17,7 +17,7 @@ type QuestionDraft = Omit<ChallengeQuestion, "id"> & {
  * so unknown brands work perfectly. Correct answers come from brand inputs.
  * Distractors are generated from other available brand data.
  */
-type RoundTemplateOverride = {
+export function getMissingQuestionData(brand: Brand): string[] {\n  const missing: string[] = [];\n  if (!brand.tagline?.trim()) missing.push("tagline");\n  if (!brand.usp?.trim()) missing.push("usp");\n  if (!brand.product_image_keys?.length) missing.push("product_image_keys");\n  return missing;\n}\n\ntype RoundTemplateOverride = {
   question_text?: string;
   prompt_type?: string;
 };
