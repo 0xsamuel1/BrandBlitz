@@ -82,19 +82,19 @@ export function signRefreshToken(user: { id: string; email: string }): string {
  */
 export function verifyAccessToken(token: string): AccessPayload {
   try {
-    return jwt.verify(token, accessSecret()) as AccessPayload;
+    return jwt.verify(token, accessSecret(), { algorithms: ["HS256"] }) as AccessPayload;
   } catch (primaryError) {
     const prev = previousAccessSecret();
     if (prev) {
       // May throw — let the error propagate so callers see a proper JWT error
-      return jwt.verify(token, prev) as AccessPayload;
+      return jwt.verify(token, prev, { algorithms: ["HS256"] }) as AccessPayload;
     }
     throw primaryError;
   }
 }
 
 export function verifyRefreshToken(token: string): RefreshPayload {
-  const p = jwt.verify(token, refreshSecret()) as RefreshPayload;
+  const p = jwt.verify(token, refreshSecret(), { algorithms: ["HS256"] }) as RefreshPayload;
   if (p.type !== "refresh") throw new Error("Not a refresh token");
   return p;
 }

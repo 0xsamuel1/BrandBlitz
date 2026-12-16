@@ -3,6 +3,7 @@ import { redis } from "../../lib/redis";
 import { logger } from "../../lib/logger";
 import { addUtcDays, getUtcWeekStart } from "../../lib/week";
 import { seedWeekAssignments } from "../../db/queries/leagues";
+import { checkAndAwardLeagueDiamondBadges, checkAndAwardLeaguePromotionBadges } from "../../services/badges";
 import { query } from "../../db";
 import { leagueQueue } from "../league.queue";
 
@@ -58,6 +59,8 @@ export function createLeagueWorker(WorkerCtor: typeof Worker = Worker, opts?: Wo
           weekEndExclusive: addUtcDays(weekStart, 7),
         });
         await query("SELECT recalculate_league($1)", [weekStart]);
+        await checkAndAwardLeaguePromotionBadges(weekStart);
+        await checkAndAwardLeagueDiamondBadges(weekStart);
         return;
       }
 
