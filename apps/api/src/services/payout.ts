@@ -1,8 +1,7 @@
-import {
+im\n/** Recover failed Stellar submissions without requiring an operator to invoke a route. */\nexport async function recoverStuckPayouts(limit = 50): Promise<{ recovered: number; failed: number }> {\n  const payouts = await getStuckPayouts(limit);\n  let recovered = 0;\n  let failed = 0;\n  for (const payout of payouts) {\n    if (!payout.tx_hash) { logger.warn("Skipping fee-bump candidate without an original transaction hash", { payoutId: payout.id }); continue; }\n    const maxFee = Math.min(5000, 1000 * 2 ** payout.fee_bump_attempts);\n    await updatePayoutFeeBumpStatus(payout.id, "fee_bump_pending", maxFee, payout.tx_hash);\n    logger.info("Attempting payout fee-bump recovery", { payoutId: payout.id, originalTxHash: payout.tx_hash, attempt: payout.fee_bump_attempts + 1, maxFee });\n    try {\n      const result = await feeBumpTransaction(payout.tx_hash, maxFee, config.HOT_WALLET_SECRET, config.STELLAR_NETWORK);\n      await updatePayoutFeeBumpStatus(payout.id, "completed", maxFee, payout.tx_hash, result.feeBumpHash);\n      recovered += 1;\n      logger.info("Payout fee-bump recovery succeeded", { payoutId: payout.id, feeBumpHash: result.feeBumpHash });\n    } catch (error) {\n      failed += 1;\n      await updatePayoutFeeBumpStatus(payout.id, "fee_bump_failed", maxFee, payout.tx_hash);\n      logger.error("Payout fee-bump recovery failed", { payoutId: payout.id, error: error instanceof Error ? error.message : String(error) });\n    }\n  }\n  return { recovered, failed };\n}\nport {
   isRetriableStellarError,
   submitBatchPayout,
-  isInsufficientFeeError,
-  type PayoutRecipient,
+  isInsufficientFeeError,\n  feeBumpTransaction,\n  type PayoutRecipient,
 } from "@brandblitz/stellar";
 import type { NetworkName } from "@brandblitz/stellar";
 import { EscrowClient, type EscrowRecipient } from "@brandblitz/stellar";
@@ -12,7 +11,7 @@ import {
   updateChallengeStatus,
   getEndedBatchedChallenges,
 } from "../db/queries/challenges";
-import { createPayout, updatePayoutStatus } from "../db/queries/payouts";
+import { createPayout, updatePayoutStatus, getStuckPayouts, updatePayoutFeeBumpStatus } from "../db/queries/payouts";
 import { incrementUserEarnings, isNotificationCategoryEnabled } from "../db/queries/users";
 import { rankWinners } from "./scoring";
 import { calculatePayoutShareStroops, stroopsToUsdc } from "../lib/usdc";
