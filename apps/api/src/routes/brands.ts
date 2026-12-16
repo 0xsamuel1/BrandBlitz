@@ -41,7 +41,7 @@ import {
   deleteChallengeQuestion,
   insertChallengeQuestion,
 } from "../db/queries/challenges";
-import { generateChallengeQuestions, generateQuestionPreview } from "../services/questions";
+import { generateChallengeQuestions, generateQuestionPreview, getMissingQuestionData } from "../services/questions";
 import { optimizeImage, StorageError } from "@brandblitz/storage";
 import { authenticate } from "../middleware/authenticate";
 import { requireCurrentTosAccepted } from "../middleware/require-tos";
@@ -974,7 +974,7 @@ router.post("/challenges", authenticate, requireCurrentTosAccepted, async (req, 
   }
 
   const { brand } = await assertBrandRole(body.brandId, req.user!.sub, req.user?.email, "editor");
-
+  const missingQuestionData = getMissingQuestionData(brand);\n  if (missingQuestionData.length > 0) {\n    throw createError(`Brand is missing data required for all three question rounds: ${missingQuestionData.join(", ")}`, 422, "INCOMPLETE_BRAND_QUESTION_DATA");\n  }\n
   const license = body.licenseId ? await getUsableLicense(body.licenseId, brand.id) : null;
   if (body.licenseId && !license) {
     throw createError("License not found for this brand", 422, "INVALID_LICENSE");
