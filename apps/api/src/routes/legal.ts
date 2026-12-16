@@ -65,6 +65,8 @@ router.get("/:type/:version", async (req, res) => {
  */
 router.post("/accept", authenticate, async (req, res) => {
   const { type, version } = AcceptSchema.parse(req.body);
+  const document = await getLegalDocumentByVersion(type, version);
+  if (!document) throw createError("Legal document version not found", 404, "LEGAL_VERSION_NOT_FOUND");
 
   const current = await getCurrentLegalDocument(type);
   if (current && current.version !== version) {
