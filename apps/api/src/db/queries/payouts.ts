@@ -33,8 +33,14 @@ export async function createPayout(data: {
     `INSERT INTO payouts (challenge_id, user_id, stellar_address, amount_stroops)
      VALUES ($1,$2,$3,$4)
      ON CONFLICT (challenge_id, user_id) DO UPDATE
-       SET stellar_address = EXCLUDED.stellar_address,
-           amount_stroops = EXCLUDED.amount_stroops,
+       SET stellar_address = CASE
+             WHEN payouts.status IN ('sent', 'confirmed') THEN payouts.stellar_address
+             ELSE EXCLUDED.stellar_address
+           END,
+           amount_stroops = CASE
+             WHEN payouts.status IN ('sent', 'confirmed') THEN payouts.amount_stroops
+             ELSE EXCLUDED.amount_stroops
+           END,
            status = CASE
              WHEN payouts.status = 'failed' THEN 'pending'
              ELSE payouts.status

@@ -119,6 +119,20 @@ export function createReferralBonusWorker(WorkerImpl: typeof Worker = Worker): W
     referralBonusWorkerOptions
   );
 
+  worker.on("failed", (job, err) => {
+    logger.error("Referral bonus job failed", {
+      jobId: job?.id,
+      error: err.message,
+      attempts: job?.attemptsMade,
+    });
+    void forwardToDlq(referralBonusDlqQueue, job, err).catch((dlqErr) => {
+      logger.error("Failed to forward referral bonus job to DLQ", {
+        jobId: job?.id,
+        error: (dlqErr as Error).message,
+      });
+    });
+  });
+
   setupGracefulShutdown(worker, "referral-bonus");
 
   return worker;

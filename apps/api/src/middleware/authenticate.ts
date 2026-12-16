@@ -51,7 +51,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
   }
 
   try {
-    const payload = jwt.verify(token, config.JWT_SECRET) as AuthPayload & {
+    const payload = jwt.verify(token, config.JWT_SECRET, { algorithms: ["HS256"] }) as AuthPayload & {
       iss?: string;
       aud?: string;
     };
@@ -106,7 +106,7 @@ export async function optionalAuth(
 
   if (token) {
     try {
-      const payload = jwt.verify(token, config.JWT_SECRET) as AuthPayload & {
+      const payload = jwt.verify(token, config.JWT_SECRET, { algorithms: ["HS256"] }) as AuthPayload & {
         iss?: string;
         aud?: string;
       };
