@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateChallengeQuestions, generateQuestionPreview } from "./questions";
+import { generateChallengeQuestions, generateQuestionPreview, getMissingQuestionData } from "./questions";
 import type { Brand } from "../db/queries/brands";
 
 function makeBrand(overrides: Partial<Brand> = {}): Brand {
@@ -27,7 +27,7 @@ const distractorPool = Array.from({ length: 20 }).map((_, i) => ({
   usp: `USP ${i}`,
 }));
 
-describe("Questions Generation Engine", () => {
+describe("Questions Generation Engine", () => {\n  it("reports missing fields needed for all three playable rounds", () => {\n    expect(getMissingQuestionData(makeBrand({ usp: null, product_image_keys: [] }))).toEqual(["usp", "product_image_keys"]);\n    expect(getMissingQuestionData(makeBrand())).toEqual([]);\n  });
   // -------------------------
   // BASIC GENERATION
   // -------------------------
