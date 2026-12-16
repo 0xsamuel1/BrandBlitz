@@ -16,6 +16,29 @@ async function getLocalStorageTheme(page: import("@playwright/test").Page): Prom
 }
 
 test.describe("Dark mode toggle persistence (#442)", () => {
+  test("system mode follows the browser color scheme on first load", async ({ page, context }) => {
+    await context.clearCookies();
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/leaderboard");
+    await page.waitForLoadState("domcontentloaded");
+    await expect(getHtmlClasses(page)).resolves.toContain("dark");
+    await expect(getThemeDataAttr(page)).resolves.toBe("system");
+    await expect(getLocalStorageTheme(page)).resolves.toBeNull();
+  });
+
+  test("system mode responds to OS changes until a manual choice is made", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/leaderboard");
+    await expect(getHtmlClasses(page)).resolves.not.toContain("dark");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(getHtmlClasses(page)).resolves.toContain("dark");
+    const toggle = page.getByRole("button", { name: /theme:/i });
+    await toggle.click();
+    await expect(getLocalStorageTheme(page)).resolves.toBe("light");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(getHtmlClasses(page)).resolves.not.toContain("dark");
+  });
+
   test("enabling dark mode applies dark class on <html>", async ({ page }) => {
     await signInWithMockGoogle(page, THEME_USER, "/leaderboard");
 
