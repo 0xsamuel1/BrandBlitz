@@ -76,9 +76,7 @@ describe("GET /legal/:type/current", () => {
     const response = await request(app).get("/legal/tos/current").expect(404);
 
     expect(response.body.error).toBeDefined();
-  });
-});
-
+  });\n\n  it("rejects a fabricated version before recording acceptance", async () => {\n    mockGetLegalDocumentByVersion.mockResolvedValueOnce(null);\n    const response = await request(app).post("/legal/accept").set("Authorization", "Bearer test-token").send({ type: "tos", version: "9.9.9-fake" }).expect(404);\n    expect(response.body.code).toBe("LEGAL_VERSION_NOT_FOUND");\n    expect(mockRecordUserLegalAcceptance).not.toHaveBeenCalled();\n  });\n});\n
 describe("GET /legal/:type/:version", () => {
   it("returns 200 with the requested version when it exists", async () => {
     mockGetLegalDocumentByVersion.mockResolvedValueOnce({ ...tosDocFixture, version: "0.9" });
@@ -130,8 +128,7 @@ describe("POST /legal/accept", () => {
     expect(mockRecordUserLegalAcceptance).not.toHaveBeenCalled();
   });
 
-  it("records acceptance and returns 201 for an authenticated request", async () => {
-    mockRecordUserLegalAcceptance.mockResolvedValueOnce({
+  it("records acceptance and returns 201 for an authenticated request", async () => {\n    mockGetLegalDocumentByVersion.mockResolvedValueOnce(tosDocFixture);\n    mockGetCurrentLegalDocument.mockResolvedValueOnce(tosDocFixture);\n    mockRecordUserLegalAcceptance.mockResolvedValueOnce({
       id: "acc-1",
       user_id: "user-123",
       type: "tos",
